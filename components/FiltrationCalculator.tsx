@@ -66,11 +66,10 @@ export default function FiltrationCalculator() {
                 key={level}
                 type="button"
                 onClick={() => setTurbidity(level)}
-                className={`cursor-pointer rounded-xl border px-2 py-2 text-xs font-semibold transition ${
-                  turbidity === level
+                className={`cursor-pointer rounded-xl border px-2 py-2 text-xs font-semibold transition ${turbidity === level
                     ? "border-teal-700 bg-teal-700 text-white"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
+                  }`}
               >
                 {level === "RINGAN"
                   ? "Ringan"
