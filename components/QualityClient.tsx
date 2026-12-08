@@ -320,8 +320,8 @@ export default function QualityClient({
                   {logState.message && (
                     <div
                       className={`rounded-xl px-3 py-2 text-xs font-medium ${logState.ok
-                          ? "bg-emerald-50 text-emerald-800"
-                          : "bg-rose-50 text-rose-800"
+                        ? "bg-emerald-50 text-emerald-800"
+                        : "bg-rose-50 text-rose-800"
                         }`}
                     >
                       {logState.message}
@@ -392,8 +392,8 @@ export default function QualityClient({
                     {sourceState.message && (
                       <p
                         className={`rounded-xl px-3 py-2 text-xs font-medium ${sourceState.ok
-                            ? "bg-emerald-50 text-emerald-800"
-                            : "bg-rose-50 text-rose-800"
+                          ? "bg-emerald-50 text-emerald-800"
+                          : "bg-rose-50 text-rose-800"
                           }`}
                       >
                         {sourceState.message}

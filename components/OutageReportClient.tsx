@@ -159,11 +159,10 @@ export default function OutageReportClient({
 
             {formState.message && (
               <div
-                className={`rounded-xl px-3 py-2 text-xs font-medium ${
-                  formState.ok
+                className={`rounded-xl px-3 py-2 text-xs font-medium ${formState.ok
                     ? "bg-emerald-50 text-emerald-800"
                     : "bg-rose-50 text-rose-800"
-                }`}
+                  }`}
               >
                 {formState.message}
               </div>
@@ -199,11 +198,10 @@ export default function OutageReportClient({
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`cursor-pointer rounded-full px-3 py-1 font-semibold transition ${
-                  statusFilter === tab.id
+                className={`cursor-pointer rounded-full px-3 py-1 font-semibold transition ${statusFilter === tab.id
                     ? "bg-teal-700 text-white"
                     : "text-slate-600 hover:bg-slate-100"
-                }`}
+                  }`}
               >
                 {tab.label}
               </button>

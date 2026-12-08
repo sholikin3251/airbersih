@@ -58,11 +58,10 @@ export default function Navbar({ userSlot }: { userSlot: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  active
+                className={`relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${active
                     ? "text-white"
                     : "text-slate-600 hover:text-teal-900"
-                }`}
+                  }`}
               >
                 {active && (
                   <motion.span
@@ -109,11 +108,10 @@ export default function Navbar({ userSlot }: { userSlot: ReactNode }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${
-                    active
+                  className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${active
                       ? "bg-teal-700 text-white"
                       : "bg-slate-50 text-slate-700 hover:bg-teal-50"
-                  }`}
+                    }`}
                 >
                   <Icon className="h-4 w-4" />
                   {item.label}
