@@ -338,22 +338,22 @@ if (
     process.argv[1] &&
     process.argv[1].endsWith("seed.ts")
 ) {
-  import("@next/env")
-    .then(({ loadEnvConfig }) => {
-      loadEnvConfig(process.cwd());
-      return seedDatabase();
-    })
-    .then((seeded) => {
-      console.log(
-        seeded
-          ? "Seed Neon PostgreSQL AirBersih berhasil diisi."
-          : "Database sudah memiliki data, seed dilewati.",
-      );
-      process.exit(0);
-    })
-    .catch((err) => {
-      console.error("Gagal menjalankan seed:", err);
-      process.exit(1);
-    });
+    import("@next/env")
+        .then(({ loadEnvConfig }) => {
+            loadEnvConfig(process.cwd());
+            return seedDatabase();
+        })
+        .then((seeded) => {
+            console.log(
+                seeded
+                    ? "Seed Neon PostgreSQL AirBersih berhasil diisi."
+                    : "Database sudah memiliki data, seed dilewati.",
+            );
+            process.exit(0);
+        })
+        .catch((err) => {
+            console.error("Gagal menjalankan seed:", err);
+            process.exit(1);
+        });
 }
 
