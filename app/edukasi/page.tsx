@@ -1,219 +1,323 @@
 import Link from "next/link";
-import {
-  AlertCircle,
-  BookOpen,
-  CheckCircle2,
-  Flame,
-  Layers,
-  ShieldCheck,
-} from "lucide-react";
-import AnimatedContent from "../../components/reactbits/AnimatedContent";
-import BlurText from "../../components/reactbits/BlurText";
-import SpotlightCard from "../../components/reactbits/SpotlightCard";
+import { AlertCircle, CheckCircle2, Flame, Layers } from "lucide-react";
 import FiltrationCalculator from "../../components/FiltrationCalculator";
 
 const FILTER_LAYERS = [
   {
-    layer: "Lapisan 1 (Paling Atas)",
-    material: "Kain Kasa / Spons Kasar",
-    role: "Menahan daun, lumut, dan partikel kotoran besar agar tidak cepat menyumbat pasir.",
-    color: "bg-sky-100 border-sky-300 text-sky-900",
+    no: "01",
+    material: "Kain Kasa / Spons Kasar (Atas)",
+    thickness: "3 – 5 cm",
+    role: "Menahan daun, lumut, dan kotoran kasar agar lapisan pasir tidak cepat buntu.",
   },
   {
-    layer: "Lapisan 2",
-    material: "Pasir Halus / Pasir Silika (15–20 cm)",
-    role: "Menyaring lumpur halus, kekeruhan, serta sebagian mikroorganisme.",
-    color: "bg-amber-100 border-amber-300 text-amber-900",
+    no: "02",
+    material: "Pasir Halus / Pasir Silika",
+    thickness: "15 – 20 cm",
+    role: "Menyaring lumpur halus, kekeruhan, dan partikel tersuspensi.",
   },
   {
-    layer: "Lapisan 3",
-    material: "Arang Aktif / Arang Batok Kelapa (10–15 cm)",
-    role: "Menyerap bau tanah, bau kaporit berlebih, rasa aneh, dan zat warna kekuningan.",
-    color: "bg-slate-800 border-slate-900 text-white",
+    no: "03",
+    material: "Arang Aktif / Arang Batok Kelapa",
+    thickness: "10 – 15 cm",
+    role: "Menyerap bau tanah, bau kaporit berlebih, rasa logam, dan warna kekuningan.",
   },
   {
-    layer: "Lapisan 4",
-    material: "Ijuk Aren (5–8 cm)",
-    role: "Menahan butiran arang dan pasir agar tidak terbawa aliran ke bawah.",
-    color: "bg-stone-200 border-stone-400 text-stone-900",
+    no: "04",
+    material: "Ijuk Aren",
+    thickness: "5 – 8 cm",
+    role: "Pembatas agar butiran arang dan pasir tidak turun menyumbat kerikil.",
   },
   {
-    layer: "Lapisan 5 (Paling Bawah)",
-    material: "Kerikil & Batu Zeolit (10 cm)",
-    role: "Menjaga celah aliran air tetap lancar ke pipa keluaran bersih.",
-    color: "bg-teal-100 border-teal-300 text-teal-950",
+    no: "05",
+    material: "Kerikil & Batu Zeolit (Dasar)",
+    thickness: "10 cm",
+    role: "Menjaga rongga aliran air tetap lancar menuju pipa kran keluaran.",
   },
 ];
 
 const PHYSICAL_GUIDE = [
   {
     indicator: "Kejernihan & Warna",
-    normal: "Jernih, bening, tidak meninggalkan endapan.",
+    normal: "Jernih, bening, tanpa endapan.",
     action:
-      "Jika keruh atau kecoklatan, endapkan dengan tawas dan saring lewat filter pasir-arang sebelum dipakai mencuci/mandi.",
+      "Endapkan dahulu dengan tawas 30–60 menit, lalu alirkan melalui saringan pasir-arang.",
   },
   {
     indicator: "Bau Air",
-    normal: "Tidak berbau atau sedikit bau klorin ringan pasca disinfeksi.",
+    normal: "Tidak berbau atau bau klorin ringan.",
     action:
-      "Bau besi/karat menandakan kandungan Fe tinggi (gunakan aerasi + arang aktif). Bau menyengat/busuk wajib segera dilaporkan ke PAMSIMAS.",
+      "Bau besi diatasi dengan aerasi (kucuran terbuka) + arang aktif. Bau busuk/menyengat wajib dilaporkan.",
   },
   {
     indicator: "Rasa & pH",
     normal: "Tawar/normal, pH 6,5 – 8,5.",
     action:
-      "Air yang terasa pahit, asam, atau berasa logam tidak boleh langsung dikonsumsi meski sudah direbus.",
+      "Air yang terasa pahit, asam, atau berasa logam tidak layak diminum meski sudah direbus.",
   },
 ];
 
 export default function EdukasiPage() {
   return (
-    <div className="space-y-8">
-      <div className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
-          Edukasi &amp; Panduan Warga
+    <div className="space-y-6">
+      <div className="border-b border-slate-200 pb-5">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0f4c81]">
+          Panduan Teknis Warga
         </p>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          <BlurText text="Tips & Metode Filtrasi Air Sederhana Rumah Tangga" />
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Metode Filtrasi Air Sederhana untuk Rumah Tangga
         </h1>
-        <p className="max-w-2xl text-sm text-slate-600">
-          Panduan praktis menyaring air sumur atau PAM saat kondisi keruh
-          mendadak, lengkap dengan takaran aman dan standar pengecekan fisik.
+        <p className="mt-1 max-w-2xl text-sm text-slate-600">
+          Panduan praktis penjernihan air sumur atau PAM ketika keruh mendadak,
+          lengkap dengan susunan media filter dan acuan kelayakan fisik.
         </p>
       </div>
 
       {/* Interactive Calculator */}
-      <AnimatedContent>
-        <FiltrationCalculator />
-      </AnimatedContent>
+      <FiltrationCalculator />
 
-      {/* Layered Filter Guide */}
-      <AnimatedContent delay={0.05}>
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <SpotlightCard className="p-5 sm:p-6 lg:col-span-7">
-            <div className="mb-4 flex items-center gap-2">
-              <Layers className="h-5 w-5 text-teal-700" />
-              <h2 className="text-lg font-bold text-slate-900">
-                Susunan Filter Air Bertingkat (Drum / Pipa PVC)
-              </h2>
-            </div>
-            <p className="mb-4 text-xs leading-relaxed text-slate-600">
-              Susun media penyaring dari atas ke bawah dalam wadah bersih
-              berkran di bagian dasar. Cuci bersih pasir, arang, dan kerikil
-              sebelum dipasang.
-            </p>
-
-            <div className="space-y-2.5">
-              {FILTER_LAYERS.map((item) => (
-                <div
-                  key={item.layer}
-                  className={`rounded-xl border px-4 py-3 ${item.color}`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="text-[11px] font-bold uppercase opacity-80">
-                      {item.layer}
-                    </span>
-                    <span className="text-xs font-bold">{item.material}</span>
-                  </div>
-                  <p className="mt-1 text-xs opacity-90">{item.role}</p>
-                </div>
-              ))}
-            </div>
-          </SpotlightCard>
-
-          <div className="space-y-4 lg:col-span-5">
-            <SpotlightCard className="p-5 sm:p-6">
-              <div className="mb-3 flex items-center gap-2">
-                <Flame className="h-5 w-5 text-amber-600" />
-                <h2 className="text-base font-bold text-slate-900">
-                  Disinfeksi Aman untuk Air Minum
-                </h2>
-              </div>
-              <ul className="space-y-2.5 text-xs leading-relaxed text-slate-700">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>
-                    <strong>Perebusan:</strong> Didihkan air hasil saringan
-                    minimal 1–3 menit setelah bergolak penuh untuk mematikan
-                    bakteri dan virus.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>
-                    <strong>Aerasi Sederhana:</strong> Untuk air sumur berbau
-                    besi, kucurkan air melalui pancuran berlubang ke bak
-                    terbuka agar oksigen mengikat zat besi sebelum disaring.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>
-                    <strong>Perawatan Media:</strong> Bilas spons dan ganti
-                    arang aktif setiap 1–2 bulan agar bau tidak kembali muncul.
-                  </span>
-                </li>
-              </ul>
-            </SpotlightCard>
-
-            <SpotlightCard
-              className="p-5 sm:p-6"
-              spotlightColor="rgba(244, 63, 94, 0.12)"
-            >
-              <div className="mb-2 flex items-center gap-2">
-                <AlertCircle className="h-5 w-5 text-rose-600" />
-                <h2 className="text-base font-bold text-slate-900">
-                  Kapan Harus Melapor ke PAMSIMAS?
-                </h2>
-              </div>
-              <p className="text-xs leading-relaxed text-slate-600">
-                Jika air tiba-tiba mati lebih dari 4 jam, berwarna coklat pekat
-                atau kehijauan, berbau menyengat, atau terjadi kebocoran pipa
-                distribusi di jalan, segera buat laporan agar petugas menindak
-                sumber utamanya.
-              </p>
-              <Link
-                href="/laporan"
-                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
-              >
-                Buka Form Pelaporan Kendala
-              </Link>
-            </SpotlightCard>
-          </div>
-        </section>
-      </AnimatedContent>
-
-      {/* Physical Indicator Reference */}
-      <AnimatedContent delay={0.1}>
-        <section className="rounded-2xl border border-cyan-900/10 bg-white p-5 shadow-xs sm:p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-teal-700" />
-            <h2 className="text-lg font-bold text-slate-900">
-              Panduan Membaca Indikator Fisik Air di Rumah
+      {/* Technical Cross-Section Diagram + Layers */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-8">
+          <div className="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
+            <Layers className="h-4 w-4 text-[#0f4c81]" />
+            <h2 className="text-sm font-bold text-slate-900">
+              Diagram Penampang Filter Drum / Pipa Bertingkat
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {PHYSICAL_GUIDE.map((item) => (
-              <div
-                key={item.indicator}
-                className="rounded-xl border border-slate-100 bg-slate-50/70 p-4"
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+            {/* Engineering Cross-Section SVG */}
+            <div className="flex items-center justify-center rounded-md border border-slate-200 bg-slate-50 p-4 md:col-span-5">
+              <svg
+                viewBox="0 0 220 310"
+                className="h-auto w-full max-w-[210px]"
+                role="img"
+                aria-label="Penampang lapisan filter air bertingkat"
               >
-                <div className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                  <ShieldCheck className="h-4 w-4 text-teal-700" />
-                  {item.indicator}
+                {/* Inlet arrow */}
+                <text
+                  x="110"
+                  y="16"
+                  textAnchor="middle"
+                  className="fill-slate-700 text-[10px] font-semibold"
+                >
+                  Air Baku Masuk
+                </text>
+                <path
+                  d="M110 22 L110 38 M105 33 L110 39 L115 33"
+                  stroke="#0f4c81"
+                  strokeWidth="2"
+                  fill="none"
+                />
+
+                {/* Drum body */}
+                <rect
+                  x="42"
+                  y="42"
+                  width="136"
+                  height="226"
+                  rx="4"
+                  fill="#ffffff"
+                  stroke="#334155"
+                  strokeWidth="2"
+                />
+
+                {/* Water head */}
+                <rect x="44" y="48" width="132" height="24" fill="#dbeafe" />
+                <text
+                  x="110"
+                  y="64"
+                  textAnchor="middle"
+                  className="fill-[#0f4c81] text-[9px] font-semibold"
+                >
+                  Genangan Air Baku
+                </text>
+
+                {/* Layer 1: Kasa/Spons */}
+                <rect x="44" y="72" width="132" height="22" fill="#e0f2fe" />
+                <text
+                  x="110"
+                  y="86"
+                  textAnchor="middle"
+                  className="fill-slate-800 text-[9px] font-semibold"
+                >
+                  01. Kasa / Spons
+                </text>
+
+                {/* Layer 2: Pasir */}
+                <rect x="44" y="94" width="132" height="48" fill="#fef3c7" />
+                <text
+                  x="110"
+                  y="121"
+                  textAnchor="middle"
+                  className="fill-amber-950 text-[9px] font-semibold"
+                >
+                  02. Pasir Silika (15-20 cm)
+                </text>
+
+                {/* Layer 3: Arang */}
+                <rect x="44" y="142" width="132" height="44" fill="#334155" />
+                <text
+                  x="110"
+                  y="167"
+                  textAnchor="middle"
+                  className="fill-white text-[9px] font-semibold"
+                >
+                  03. Arang Aktif (10-15 cm)
+                </text>
+
+                {/* Layer 4: Ijuk */}
+                <rect x="44" y="186" width="132" height="28" fill="#d6d3d1" />
+                <text
+                  x="110"
+                  y="203"
+                  textAnchor="middle"
+                  className="fill-stone-900 text-[9px] font-semibold"
+                >
+                  04. Ijuk Aren (5-8 cm)
+                </text>
+
+                {/* Layer 5: Kerikil */}
+                <rect x="44" y="214" width="132" height="52" fill="#cbd5e1" />
+                <text
+                  x="110"
+                  y="242"
+                  textAnchor="middle"
+                  className="fill-slate-900 text-[9px] font-semibold"
+                >
+                  05. Kerikil &amp; Zeolit (10 cm)
+                </text>
+
+                {/* Outlet pipe */}
+                <path
+                  d="M178 248 L206 248 L206 276"
+                  stroke="#0f4c81"
+                  strokeWidth="6"
+                  fill="none"
+                />
+                <text
+                  x="164"
+                  y="294"
+                  textAnchor="middle"
+                  className="fill-[#0f4c81] text-[10px] font-bold"
+                >
+                  Air Saring Keluar →
+                </text>
+              </svg>
+            </div>
+
+            {/* Layer Specifications */}
+            <div className="divide-y divide-slate-200 rounded-md border border-slate-200 md:col-span-7">
+              {FILTER_LAYERS.map((item) => (
+                <div key={item.no} className="p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-slate-900">
+                      <span className="mr-1.5 font-mono text-[#0f4c81]">
+                        {item.no}
+                      </span>
+                      {item.material}
+                    </p>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      {item.thickness}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-600">{item.role}</p>
                 </div>
-                <p className="mt-2 text-xs text-emerald-800">
-                  <strong>Normal:</strong> {item.normal}
-                </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                  <strong>Penanganan:</strong> {item.action}
-                </p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </section>
-      </AnimatedContent>
+        </div>
+
+        {/* Right Safety & Action */}
+        <div className="space-y-4 lg:col-span-4">
+          <div className="rounded-lg border border-slate-200 bg-white p-5">
+            <div className="mb-3 flex items-center gap-2 border-b border-slate-100 pb-2.5">
+              <Flame className="h-4 w-4 text-amber-700" />
+              <h2 className="text-sm font-bold text-slate-900">
+                Disinfeksi Air Minum
+              </h2>
+            </div>
+            <ul className="space-y-2.5 text-xs leading-relaxed text-slate-700">
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />
+                <span>
+                  <strong>Perebusan Wajib:</strong> Didihkan air hasil filtrasi
+                  minimal 1–3 menit setelah bergolak sebelum diminum.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />
+                <span>
+                  <strong>Aerasi Air Sumur:</strong> Untuk bau besi tinggi,
+                  kucurkan air ke bak terbuka terlebih dahulu sebelum masuk
+                  filter.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />
+                <span>
+                  <strong>Ganti Media Berkala:</strong> Cuci spons mingguan dan
+                  ganti arang aktif setiap 1–2 bulan.
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="rounded-lg border border-red-200 border-l-4 border-l-[#b91c1c] bg-white p-5">
+            <div className="mb-2 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 text-[#b91c1c]" />
+              <h2 className="text-sm font-bold text-slate-900">
+                Kapan Harus Melapor?
+              </h2>
+            </div>
+            <p className="text-xs leading-relaxed text-slate-600">
+              Segera buat laporan jika pasokan mati lebih dari 4 jam, air
+              berwarna coklat pekat/hijau, berbau menyengat, atau ditemukan pipa
+              bocor di lingkungan Anda.
+            </p>
+            <Link
+              href="/laporan"
+              className="mt-3 inline-block rounded-md bg-[#b91c1c] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#991b1b]"
+            >
+              Kirim Laporan Kendala
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Reference Table */}
+      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <div className="border-b border-slate-200 px-5 py-3.5">
+          <h2 className="text-sm font-bold text-slate-900">
+            Tabel Acuan Pemeriksaan Fisik Air di Rumah
+          </h2>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500">
+              <tr>
+                <th className="px-5 py-2.5 font-semibold">Indikator</th>
+                <th className="px-5 py-2.5 font-semibold">Kondisi Normal</th>
+                <th className="px-5 py-2.5 font-semibold">
+                  Tindakan Penanganan
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {PHYSICAL_GUIDE.map((row) => (
+                <tr key={row.indicator}>
+                  <td className="px-5 py-3 font-bold text-slate-900">
+                    {row.indicator}
+                  </td>
+                  <td className="px-5 py-3 text-emerald-800">{row.normal}</td>
+                  <td className="px-5 py-3 text-slate-600">{row.action}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

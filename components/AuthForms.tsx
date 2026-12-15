@@ -9,7 +9,6 @@ import {
   registerAction,
   type ActionState,
 } from "../lib/actions";
-import SpotlightCard from "./reactbits/SpotlightCard";
 
 const INITIAL: ActionState = { ok: true, message: "" };
 
@@ -17,96 +16,116 @@ export function LoginForm() {
   const [state, action, pending] = useActionState(loginAction, INITIAL);
 
   return (
-    <SpotlightCard className="mx-auto w-full max-w-md p-6 sm:p-8">
-      <div className="mb-6 space-y-1 text-center">
-        <h1 className="text-2xl font-bold text-slate-900">Masuk ke AirBersih</h1>
-        <p className="text-xs text-slate-600">
-          Gunakan akun Pengelola PAMSIMAS atau Warga Konsumen desa.
+    <div className="mx-auto grid max-w-4xl grid-cols-1 overflow-hidden rounded-lg border border-slate-200 bg-white md:grid-cols-12">
+      {/* Left context panel */}
+      <div className="flex flex-col justify-between border-b border-slate-200 bg-slate-50 p-6 md:col-span-5 md:border-r md:border-b-0 sm:p-8">
+        <div className="space-y-3">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0f4c81]">
+            Akses Portal Desa
+          </p>
+          <h1 className="text-xl font-bold text-slate-900">
+            Masuk ke AirBersih
+          </h1>
+          <p className="text-xs leading-relaxed text-slate-600">
+            Pengelola PAMSIMAS dapat mencatat hasil uji pH &amp; kejernihan,
+            mengatur jadwal pengurasan tandon, dan menindaklanjuti laporan
+            warga.
+          </p>
+        </div>
+
+        <div className="mt-6 space-y-2.5 border-t border-slate-200 pt-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            Masuk Cepat Akun Demo
+          </p>
+          <form action={demoLoginAction}>
+            <input type="hidden" name="role" value="PENGELOLA" />
+            <button
+              type="submit"
+              className="flex w-full cursor-pointer items-center justify-between rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:border-[#0f4c81] hover:text-[#0f4c81]"
+            >
+              <span className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-[#0f4c81]" />
+                Demo Pengelola PAMSIMAS
+              </span>
+              <span className="font-mono text-[10px] text-slate-400">→</span>
+            </button>
+          </form>
+          <form action={demoLoginAction}>
+            <input type="hidden" name="role" value="WARGA" />
+            <button
+              type="submit"
+              className="flex w-full cursor-pointer items-center justify-between rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:border-[#0f4c81] hover:text-[#0f4c81]"
+            >
+              <span className="flex items-center gap-2">
+                <User className="h-4 w-4 text-slate-600" />
+                Demo Warga Konsumen
+              </span>
+              <span className="font-mono text-[10px] text-slate-400">→</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {/* Right login form */}
+      <div className="p-6 md:col-span-7 sm:p-8">
+        <h2 className="mb-4 text-sm font-bold text-slate-900">
+          Masuk dengan Email &amp; Kata Sandi
+        </h2>
+
+        <form action={action} className="space-y-4 text-sm">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Email
+            </label>
+            <input
+              type="email"
+              name="email"
+              required
+              placeholder="nama@airbersih.desa.id"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0f4c81]"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Kata Sandi
+            </label>
+            <input
+              type="password"
+              name="password"
+              required
+              placeholder="••••••••"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0f4c81]"
+            />
+          </div>
+
+          {state.message && (
+            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+              {state.message}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={pending}
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#0f4c81] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0a3861] disabled:opacity-60"
+          >
+            <LogIn className="h-4 w-4" />
+            {pending ? "Memproses..." : "Masuk"}
+          </button>
+        </form>
+
+        <p className="mt-5 text-xs text-slate-600">
+          Belum memiliki akun?{" "}
+          <Link
+            href="/daftar"
+            className="font-semibold text-[#0f4c81] hover:underline"
+          >
+            Daftar akun warga
+          </Link>
         </p>
       </div>
-
-      <form action={action} className="space-y-4 text-sm">
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-700">
-            Email
-          </label>
-          <input
-            type="email"
-            name="email"
-            required
-            placeholder="nama@airbersih.desa.id"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-700">
-            Kata Sandi
-          </label>
-          <input
-            type="password"
-            name="password"
-            required
-            placeholder="••••••••"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-teal-600"
-          />
-        </div>
-
-        {state.message && (
-          <div className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
-            {state.message}
-          </div>
-        )}
-
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-60"
-        >
-          <LogIn className="h-4 w-4" />
-          {pending ? "Memproses..." : "Masuk"}
-        </button>
-      </form>
-
-      <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
-        <span className="h-px flex-1 bg-slate-200" />
-        <span>atau Masuk Cepat Demo</span>
-        <span className="h-px flex-1 bg-slate-200" />
-      </div>
-
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <form action={demoLoginAction}>
-          <input type="hidden" name="role" value="PENGELOLA" />
-          <button
-            type="submit"
-            className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-teal-700/20 bg-teal-50 px-3 py-2.5 text-xs font-semibold text-teal-900 transition hover:bg-teal-100"
-          >
-            <ShieldCheck className="h-4 w-4 text-teal-700" />
-            Demo Pengelola
-          </button>
-        </form>
-        <form action={demoLoginAction}>
-          <input type="hidden" name="role" value="WARGA" />
-          <button
-            type="submit"
-            className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-cyan-700/20 bg-cyan-50 px-3 py-2.5 text-xs font-semibold text-cyan-900 transition hover:bg-cyan-100"
-          >
-            <User className="h-4 w-4 text-cyan-700" />
-            Demo Warga
-          </button>
-        </form>
-      </div>
-
-      <p className="mt-5 text-center text-xs text-slate-600">
-        Belum punya akun?{" "}
-        <Link
-          href="/daftar"
-          className="font-semibold text-teal-700 hover:underline"
-        >
-          Daftar sekarang
-        </Link>
-      </p>
-    </SpotlightCard>
+    </div>
   );
 }
 
@@ -114,11 +133,16 @@ export function RegisterForm() {
   const [state, action, pending] = useActionState(registerAction, INITIAL);
 
   return (
-    <SpotlightCard className="mx-auto w-full max-w-md p-6 sm:p-8">
-      <div className="mb-6 space-y-1 text-center">
-        <h1 className="text-2xl font-bold text-slate-900">Daftar Akun Warga</h1>
-        <p className="text-xs text-slate-600">
-          Pantau kualitas air dan kirim laporan kendala pasokan desa.
+    <div className="mx-auto max-w-lg rounded-lg border border-slate-200 bg-white p-6 sm:p-8">
+      <div className="mb-5 border-b border-slate-100 pb-4">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0f4c81]">
+          Registrasi Akun
+        </p>
+        <h1 className="mt-1 text-xl font-bold text-slate-900">
+          Daftar Akun AirBersih
+        </h1>
+        <p className="mt-1 text-xs text-slate-600">
+          Daftarkan akun Warga Konsumen atau Pengelola PAMSIMAS desa.
         </p>
       </div>
 
@@ -131,7 +155,7 @@ export function RegisterForm() {
             name="name"
             required
             placeholder="Contoh: Ibu Rahmawati"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-teal-600"
+            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0f4c81]"
           />
         </div>
 
@@ -144,7 +168,7 @@ export function RegisterForm() {
             name="email"
             required
             placeholder="warga@desa.id"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-teal-600"
+            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0f4c81]"
           />
         </div>
 
@@ -156,7 +180,7 @@ export function RegisterForm() {
             <input
               name="rtRw"
               placeholder="RT 02 / RW 01"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-teal-600"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0f4c81]"
             />
           </div>
           <div>
@@ -166,7 +190,7 @@ export function RegisterForm() {
             <select
               name="role"
               defaultValue="WARGA"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-teal-600"
+              className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#0f4c81]"
             >
               <option value="WARGA">Warga Konsumen</option>
               <option value="PENGELOLA">Pengelola PAMSIMAS</option>
@@ -181,7 +205,7 @@ export function RegisterForm() {
           <input
             name="phone"
             placeholder="0812-xxxx-xxxx"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-teal-600"
+            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0f4c81]"
           />
         </div>
 
@@ -195,12 +219,12 @@ export function RegisterForm() {
             required
             minLength={6}
             placeholder="••••••••"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-teal-600"
+            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0f4c81]"
           />
         </div>
 
         {state.message && (
-          <div className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
             {state.message}
           </div>
         )}
@@ -208,23 +232,22 @@ export function RegisterForm() {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-60"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#0f4c81] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0a3861] disabled:opacity-60"
         >
           <UserPlus className="h-4 w-4" />
           {pending ? "Mendaftarkan..." : "Buat Akun"}
         </button>
       </form>
 
-      <p className="mt-5 text-center text-xs text-slate-600">
+      <p className="mt-5 text-xs text-slate-600">
         Sudah memiliki akun?{" "}
         <Link
           href="/masuk"
-          className="font-semibold text-teal-700 hover:underline"
+          className="font-semibold text-[#0f4c81] hover:underline"
         >
           Masuk di sini
         </Link>
       </p>
-    </SpotlightCard>
+    </div>
   );
 }
-

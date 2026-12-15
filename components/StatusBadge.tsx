@@ -14,20 +14,20 @@ import {
 } from "../lib/types";
 
 const BADGE_BASE =
-  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-tight border";
+  "inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px] font-semibold tracking-tight border whitespace-nowrap";
 
 export function SourceStatusBadge({ status }: { status: WaterSourceStatus }) {
   const styles: Record<WaterSourceStatus, string> = {
-    LAYAK: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    LAYAK: "bg-emerald-50 text-emerald-800 border-emerald-200",
     WASPADA: "bg-amber-50 text-amber-800 border-amber-200",
-    TERKENDALA: "bg-rose-50 text-rose-700 border-rose-200",
-    PEMELIHARAAN: "bg-sky-50 text-sky-700 border-sky-200",
+    TERKENDALA: "bg-red-50 text-red-800 border-red-200",
+    PEMELIHARAAN: "bg-slate-100 text-slate-700 border-slate-300",
   };
   const dot: Record<WaterSourceStatus, string> = {
-    LAYAK: "bg-emerald-500",
-    WASPADA: "bg-amber-500",
-    TERKENDALA: "bg-rose-500",
-    PEMELIHARAAN: "bg-sky-500",
+    LAYAK: "bg-emerald-600",
+    WASPADA: "bg-amber-600",
+    TERKENDALA: "bg-red-600",
+    PEMELIHARAAN: "bg-slate-500",
   };
   return (
     <span className={`${BADGE_BASE} ${styles[status]}`}>
@@ -43,9 +43,9 @@ export function QualityStatusBadge({
   status: QualityOverallStatus;
 }) {
   const styles: Record<QualityOverallStatus, string> = {
-    LAYAK: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    LAYAK: "bg-emerald-50 text-emerald-800 border-emerald-200",
     PERLU_TINDAKAN: "bg-amber-50 text-amber-800 border-amber-200",
-    TIDAK_LAYAK: "bg-rose-50 text-rose-700 border-rose-200",
+    TIDAK_LAYAK: "bg-red-50 text-red-800 border-red-200",
   };
   return (
     <span className={`${BADGE_BASE} ${styles[status]}`}>
@@ -60,9 +60,9 @@ export function MaintenanceStatusBadge({
   status: MaintenanceStatus;
 }) {
   const styles: Record<MaintenanceStatus, string> = {
-    TERJADWAL: "bg-cyan-50 text-cyan-800 border-cyan-200",
+    TERJADWAL: "bg-blue-50 text-blue-800 border-blue-200",
     BERLANGSUNG: "bg-amber-50 text-amber-800 border-amber-200",
-    SELESAI: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    SELESAI: "bg-emerald-50 text-emerald-800 border-emerald-200",
     DIBATALKAN: "bg-slate-100 text-slate-600 border-slate-200",
   };
   return (
@@ -75,8 +75,8 @@ export function MaintenanceStatusBadge({
 export function ReportStatusBadge({ status }: { status: ReportStatus }) {
   const styles: Record<ReportStatus, string> = {
     MENUNGGU: "bg-amber-50 text-amber-800 border-amber-200",
-    DIPROSES: "bg-sky-50 text-sky-700 border-sky-200",
-    SELESAI: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    DIPROSES: "bg-blue-50 text-blue-800 border-blue-200",
+    SELESAI: "bg-emerald-50 text-emerald-800 border-emerald-200",
   };
   return (
     <span className={`${BADGE_BASE} ${styles[status]}`}>
@@ -89,7 +89,7 @@ export function SeverityBadge({ severity }: { severity: IssueSeverity }) {
   const styles: Record<IssueSeverity, string> = {
     RENDAH: "bg-slate-100 text-slate-700 border-slate-200",
     SEDANG: "bg-amber-50 text-amber-800 border-amber-200",
-    DARURAT: "bg-rose-100 text-rose-800 border-rose-300",
+    DARURAT: "bg-red-100 text-red-900 border-red-300",
   };
   return (
     <span className={`${BADGE_BASE} ${styles[severity]}`}>

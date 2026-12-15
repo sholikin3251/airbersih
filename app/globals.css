@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4fafc;
-  --foreground: #0f242c;
+  --background: #f6f7f9;
+  --foreground: #111827;
   --surface: #ffffff;
-  --accent: #0d7a8a;
-  --accent-deep: #0b5d6b;
+  --border: #dfe3e8;
+  --accent: #0f4c81;
+  --accent-hover: #0a3861;
 }
 
 @theme inline {
@@ -16,41 +17,8 @@
 }
 
 body {
-  background: radial-gradient(
-      circle at 12% 0%,
-      rgba(14, 165, 233, 0.08),
-      transparent 40%
-    ),
-    radial-gradient(
-      circle at 88% 10%,
-      rgba(13, 148, 136, 0.09),
-      transparent 42%
-    ),
-    var(--background);
+  background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-}
-
-@keyframes rb-shine {
-  0% {
-    background-position: 200% center;
-  }
-  100% {
-    background-position: -200% center;
-  }
-}
-
-.rb-shiny-text {
-  background: linear-gradient(
-    110deg,
-    #0b5d6b 25%,
-    #2dd4bf 48%,
-    #0284c7 55%,
-    #0b5d6b 75%
-  );
-  background-size: 250% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: rb-shine 4.5s linear infinite;
+  -webkit-font-smoothing: antialiased;
 }

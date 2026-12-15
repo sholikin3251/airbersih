@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import BlurText from "../../components/reactbits/BlurText";
 import DatabaseBanner from "../../components/DatabaseBanner";
 import ScheduleClient from "../../components/ScheduleClient";
 import { getCurrentUser } from "../../lib/auth";
@@ -30,14 +29,14 @@ async function ScheduleSection() {
 export default function JadwalPage() {
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
+      <div className="border-b border-slate-200 pb-5">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0f4c81]">
           Pemeliharaan Berkala
         </p>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          <BlurText text="Jadwal Pengurasan Tandon & Sumur Publik" />
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Jadwal Pengurasan Tandon &amp; Sumur Publik
         </h1>
-        <p className="max-w-2xl text-sm text-slate-600">
+        <p className="mt-1 max-w-2xl text-sm text-slate-600">
           Agenda rutin pembersihan tandon bersama, klorinasi, dan perawatan
           sumur desa lengkap dengan pemberitahuan dampak pasokan untuk warga.
         </p>
@@ -45,7 +44,7 @@ export default function JadwalPage() {
 
       <Suspense
         fallback={
-          <div className="h-64 animate-pulse rounded-2xl bg-white/80" />
+          <div className="h-64 animate-pulse rounded-lg bg-white" />
         }
       >
         <ScheduleSection />
