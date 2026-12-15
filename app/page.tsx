@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { io } from "next/cache";
 import { Suspense } from "react";
 import {
   AlertTriangle,
@@ -46,6 +47,8 @@ async function DashboardContent() {
     getDashboardOverview(),
     getCurrentUser(),
   ]);
+  await io();
+  const nowIso = new Date().toISOString();
 
   const { dbState, stats, sources, upcomingSchedules, recentReports } =
     overview;
@@ -316,7 +319,7 @@ async function DashboardContent() {
                         </div>
                         <p className="text-[11px] text-slate-500">
                           {sch.waterSourceName} ·{" "}
-                          {formatRelativeDaysId(sch.scheduledDate)}
+                          {formatRelativeDaysId(sch.scheduledDate, nowIso)}
                         </p>
                         <MaintenanceStatusBadge status={sch.status} />
                         {sch.impactNotice && (

@@ -5,7 +5,7 @@ import type {
   WaterSourceWithQuality,
 } from "./types";
 
-const now = Date.now();
+const now = Date.parse("2026-12-15T08:00:00+07:00");
 const day = 86_400_000;
 
 export const DEMO_SOURCES: WaterSourceWithQuality[] = [

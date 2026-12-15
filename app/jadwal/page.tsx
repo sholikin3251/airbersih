@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { Suspense } from "react";
 import DatabaseBanner from "../../components/DatabaseBanner";
 import ScheduleClient from "../../components/ScheduleClient";
@@ -13,6 +14,8 @@ async function ScheduleSection() {
     getWaterSourcesWithLatestQuality(),
     getCurrentUser(),
   ]);
+  await io();
+  const nowIso = new Date().toISOString();
 
   return (
     <>
@@ -21,6 +24,7 @@ async function ScheduleSection() {
         schedules={schedulesRes.data}
         sources={sourcesRes.data}
         currentUser={currentUser}
+        nowIso={nowIso}
       />
     </>
   );

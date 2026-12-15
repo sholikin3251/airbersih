@@ -22,10 +22,13 @@ export function formatDateTimeId(iso: string): string {
   }).format(date);
 }
 
-export function formatRelativeDaysId(iso: string): string {
+export function formatRelativeDaysId(
+  iso: string,
+  referenceIso: string,
+): string {
   const target = new Date(iso);
-  if (Number.isNaN(target.getTime())) return "";
-  const now = new Date();
+  const now = new Date(referenceIso);
+  if (Number.isNaN(target.getTime()) || Number.isNaN(now.getTime())) return "";
   const startToday = Date.UTC(
     now.getUTCFullYear(),
     now.getUTCMonth(),

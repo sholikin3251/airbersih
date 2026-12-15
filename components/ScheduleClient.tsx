@@ -45,10 +45,12 @@ export default function ScheduleClient({
   schedules,
   sources,
   currentUser,
+  nowIso,
 }: {
   schedules: MaintenanceScheduleItem[];
   sources: WaterSourceWithQuality[];
   currentUser: SessionUser | null;
+  nowIso: string;
 }) {
   const [statusFilter, setStatusFilter] = useState<string>("ACTIVE");
   const [formState, formAction, isPending] = useActionState(
@@ -291,7 +293,7 @@ export default function ScheduleClient({
                         <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600">
                           <Clock className="h-3 w-3" />
                           {formatDateId(sch.scheduledDate)} (
-                          {formatRelativeDaysId(sch.scheduledDate)})
+                          {formatRelativeDaysId(sch.scheduledDate, nowIso)})
                         </span>
                       </div>
                     </div>
