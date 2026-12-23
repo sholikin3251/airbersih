@@ -40,13 +40,28 @@ export default function WargaClient({
               <strong>Pengelola PAMSIMAS</strong> yang dapat membuat dan
               mengelola akun warga melalui halaman ini.
             </p>
-            {!currentUser && (
+            {!currentUser ? (
               <Link
                 href="/masuk"
                 className="inline-block rounded-md bg-[#0f4c81] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0a3861]"
               >
                 Masuk sebagai Pengelola
               </Link>
+            ) : (
+              <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 p-3 text-xs">
+                <p className="font-semibold text-slate-900">
+                  Akun Anda Aktif: {currentUser.name} ({currentUser.email})
+                </p>
+                <p className="mt-0.5 text-slate-600">
+                  Wilayah: {currentUser.rtRw ?? "-"}
+                </p>
+                <Link
+                  href="/laporan"
+                  className="mt-2.5 inline-block rounded-md bg-[#b91c1c] px-3 py-1.5 font-semibold text-white hover:bg-[#991b1b]"
+                >
+                  Laporkan Kendala Kondisi Air →
+                </Link>
+              </div>
             )}
           </div>
         </div>

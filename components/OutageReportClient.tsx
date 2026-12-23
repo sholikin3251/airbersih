@@ -48,9 +48,12 @@ export default function OutageReportClient({
   const isPengelola = currentUser?.role === "PENGELOLA";
 
   const filteredReports = useMemo(() => {
+    if (statusFilter === "MINE" && currentUser) {
+      return reports.filter((r) => r.reporterId === currentUser.id);
+    }
     if (statusFilter === "ALL") return reports;
     return reports.filter((r) => r.status === statusFilter);
-  }, [reports, statusFilter]);
+  }, [reports, statusFilter, currentUser]);
 
   const activeSimilarReports = useMemo(() => {
     if (!selectedSourceId) return [];
@@ -72,20 +75,32 @@ export default function OutageReportClient({
             </h2>
           </div>
 
-          <form action={formAction} className="space-y-3 text-sm">
-            {!currentUser && (
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Nama Pelapor
-                </label>
-                <input
-                  name="reporterName"
-                  required
-                  placeholder="Nama lengkap warga"
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#0f4c81]"
-                />
+          {!currentUser ? (
+            <div className="space-y-3 text-xs text-slate-600">
+              <p className="leading-relaxed">
+                Hanya warga yang sudah terdaftar oleh{" "}
+                <strong>Pengelola PAMSIMAS</strong> yang dapat mengirim laporan
+                kendala air agar setiap keluhan terdata per RT/RW dan dapat
+                ditindaklanjuti.
+              </p>
+              <Link
+                href="/masuk"
+                className="inline-flex w-full items-center justify-center rounded-md bg-[#0f4c81] px-4 py-2 font-semibold text-white transition hover:bg-[#0a3861]"
+              >
+                Masuk dengan Akun Warga
+              </Link>
+              <p className="text-[11px] text-slate-500">
+                Belum punya akun? Hubungi Pengelola PAMSIMAS desa untuk
+                didaftarkan.
+              </p>
+            </div>
+          ) : (
+            <form action={formAction} className="space-y-3 text-sm">
+              <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                Pelapor aktif:{" "}
+                <strong className="text-slate-900">{currentUser.name}</strong>
+                {currentUser.rtRw ? ` (${currentUser.rtRw})` : ""}
               </div>
-            )}
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -209,6 +224,7 @@ export default function OutageReportClient({
               {isPending ? "Mengirim..." : "Kirim Laporan Kendala"}
             </button>
           </form>
+          )}
 
           <div className="mt-4 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
             Menunggu perbaikan?{" "}
@@ -233,6 +249,7 @@ export default function OutageReportClient({
             <div className="flex flex-wrap gap-1 rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs">
               {[
                 { id: "ALL", label: "Semua" },
+                ...(currentUser ? [{ id: "MINE", label: "Laporan Saya" }] : []),
                 { id: "MENUNGGU", label: "Menunggu" },
                 { id: "DIPROSES", label: "Diproses" },
                 { id: "SELESAI", label: "Selesai" },

@@ -14,7 +14,6 @@ import {
 import { ensureAdminExists } from "../db/seed";
 import {
   clearSessionCookie,
-  getCurrentUser,
   hashPassword,
   requireSessionUser,
   setSessionCookie,
@@ -529,33 +528,32 @@ export async function createOutageReportAction(
   formData: FormData,
 ): Promise<ActionState> {
   try {
+    const sessionUser = await requireSessionUser();
     const db = requireDb();
-    const sessionUser = await getCurrentUser();
 
     const waterSourceRaw = getString(formData, "waterSourceId");
     const waterSourceId = waterSourceRaw
       ? Number.parseInt(waterSourceRaw, 10)
       : null;
-    const reporterName =
-      sessionUser?.name || getString(formData, "reporterName");
+    const reporterName = sessionUser.name;
     const locationDetail = getString(formData, "locationDetail");
     const issueType = getString(formData, "issueType") as IssueType;
     const severity = (getString(formData, "severity") ||
       "SEDANG") as IssueSeverity;
     const description = getString(formData, "description");
 
-    if (!reporterName || !locationDetail || !issueType || !description) {
+    if (!locationDetail || !issueType || !description) {
       return {
         ok: false,
         message:
-          "Nama pelapor, lokasi detail (RT/RW), jenis kendala, dan keterangan wajib diisi.",
+          "Lokasi detail (RT/RW), jenis kendala, dan keterangan wajib diisi.",
       };
     }
 
     await db.insert(outageReports).values({
       waterSourceId:
         waterSourceId && Number.isFinite(waterSourceId) ? waterSourceId : null,
-      reporterId: sessionUser?.id ?? null,
+      reporterId: sessionUser.id,
       reporterName,
       locationDetail,
       issueType,
