@@ -6,11 +6,12 @@ import { Droplets, Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Ringkasan" },
+  { href: "/", label: "Beranda" },
   { href: "/kualitas", label: "Kualitas Air" },
   { href: "/jadwal", label: "Jadwal Tandon" },
   { href: "/laporan", label: "Lapor Kendala" },
-  { href: "/edukasi", label: "Edukasi Filtrasi" },
+  { href: "/edukasi", label: "Tips Filtrasi" },
+  { href: "/warga", label: "Akun Warga" },
 ];
 
 export default function Navbar({ userSlot }: { userSlot: ReactNode }) {
@@ -19,18 +20,19 @@ export default function Navbar({ userSlot }: { userSlot: ReactNode }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
-      {/* Top civic strip */}
       <div className="border-b border-slate-100 bg-[#0f4c81] px-4 py-1 text-[11px] text-blue-50">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <span>Portal Pengawasan Air Bersih &amp; Sumur Warga · PAMSIMAS Desa</span>
+          <span>
+            Portal Pengawasan Air Bersih &amp; Sumur Warga · PAMSIMAS Desa
+          </span>
           <span className="hidden font-mono sm:inline">
-            Standar pH 6,5–8,5 · Transparansi Pasokan
+            Standar Air Bersih: pH 6,5–8,5 · Jernih · Tidak Berbau
           </span>
         </div>
       </div>
 
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2 py-3">
             <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#0f4c81] text-white">
               <Droplets className="h-4 w-4" />

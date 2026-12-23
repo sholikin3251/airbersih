@@ -9,13 +9,7 @@ import {
   users,
   waterSources,
 } from "../db/schema";
-import { ensureSeeded } from "../db/seed";
-import {
-  DEMO_QUALITY_LOGS,
-  DEMO_REPORTS,
-  DEMO_SCHEDULES,
-  DEMO_SOURCES,
-} from "./demo-fallback";
+import { ensureAdminExists } from "../db/seed";
 import type {
   ClarityLevel,
   ColorLevel,
@@ -30,6 +24,7 @@ import type {
   QualityOverallStatus,
   ReportStatus,
   TasteLevel,
+  WargaAccountItem,
   WaterSourceStatus,
   WaterSourceType,
   WaterSourceWithQuality,
@@ -64,11 +59,11 @@ export async function getWaterSourcesWithLatestQuality(): Promise<
 
   const db = getDb();
   if (!db) {
-    return { data: DEMO_SOURCES, dbState: "NOT_CONFIGURED" };
+    return { data: [], dbState: "NOT_CONFIGURED" };
   }
 
   try {
-    await ensureSeeded();
+    await ensureAdminExists();
 
     const sources = await db
       .select()
@@ -131,7 +126,7 @@ export async function getWaterSourcesWithLatestQuality(): Promise<
     return { data: mapped, dbState: "CONNECTED" };
   } catch (error) {
     if (isMissingTableError(error)) {
-      return { data: DEMO_SOURCES, dbState: "NEEDS_MIGRATION" };
+      return { data: [], dbState: "NEEDS_MIGRATION" };
     }
     throw error;
   }
@@ -144,11 +139,11 @@ export async function getQualityLogs(): Promise<DataResult<QualityLogItem[]>> {
 
   const db = getDb();
   if (!db) {
-    return { data: DEMO_QUALITY_LOGS, dbState: "NOT_CONFIGURED" };
+    return { data: [], dbState: "NOT_CONFIGURED" };
   }
 
   try {
-    await ensureSeeded();
+    await ensureAdminExists();
 
     const rows = await db
       .select({
@@ -197,7 +192,7 @@ export async function getQualityLogs(): Promise<DataResult<QualityLogItem[]>> {
     };
   } catch (error) {
     if (isMissingTableError(error)) {
-      return { data: DEMO_QUALITY_LOGS, dbState: "NEEDS_MIGRATION" };
+      return { data: [], dbState: "NEEDS_MIGRATION" };
     }
     throw error;
   }
@@ -212,11 +207,11 @@ export async function getMaintenanceSchedules(): Promise<
 
   const db = getDb();
   if (!db) {
-    return { data: DEMO_SCHEDULES, dbState: "NOT_CONFIGURED" };
+    return { data: [], dbState: "NOT_CONFIGURED" };
   }
 
   try {
-    await ensureSeeded();
+    await ensureAdminExists();
 
     const rows = await db
       .select({
@@ -268,7 +263,7 @@ export async function getMaintenanceSchedules(): Promise<
     };
   } catch (error) {
     if (isMissingTableError(error)) {
-      return { data: DEMO_SCHEDULES, dbState: "NEEDS_MIGRATION" };
+      return { data: [], dbState: "NEEDS_MIGRATION" };
     }
     throw error;
   }
@@ -283,11 +278,11 @@ export async function getOutageReports(): Promise<
 
   const db = getDb();
   if (!db) {
-    return { data: DEMO_REPORTS, dbState: "NOT_CONFIGURED" };
+    return { data: [], dbState: "NOT_CONFIGURED" };
   }
 
   try {
-    await ensureSeeded();
+    await ensureAdminExists();
 
     const handlerUsers = alias(users, "handler_users");
 
@@ -336,7 +331,54 @@ export async function getOutageReports(): Promise<
     };
   } catch (error) {
     if (isMissingTableError(error)) {
-      return { data: DEMO_REPORTS, dbState: "NEEDS_MIGRATION" };
+      return { data: [], dbState: "NEEDS_MIGRATION" };
+    }
+    throw error;
+  }
+}
+
+export async function getRegisteredWargaUsers(): Promise<
+  DataResult<WargaAccountItem[]>
+> {
+  "use cache";
+  cacheTag("warga-users");
+  cacheLife("minutes");
+
+  const db = getDb();
+  if (!db) {
+    return { data: [], dbState: "NOT_CONFIGURED" };
+  }
+
+  try {
+    await ensureAdminExists();
+
+    const rows = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        rtRw: users.rtRw,
+        phone: users.phone,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .where(eq(users.role, "WARGA"))
+      .orderBy(desc(users.createdAt), desc(users.id));
+
+    return {
+      dbState: "CONNECTED",
+      data: rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        email: r.email,
+        rtRw: r.rtRw,
+        phone: r.phone,
+        createdAt: r.createdAt.toISOString(),
+      })),
+    };
+  } catch (error) {
+    if (isMissingTableError(error)) {
+      return { data: [], dbState: "NEEDS_MIGRATION" };
     }
     throw error;
   }

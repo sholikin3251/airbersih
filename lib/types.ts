@@ -69,6 +69,15 @@ export interface SessionUser {
     rtRw: string | null;
 }
 
+export interface WargaAccountItem {
+    id: number;
+    name: string;
+    email: string;
+    rtRw: string | null;
+    phone: string | null;
+    createdAt: string;
+}
+
 export interface WaterSourceWithQuality {
     id: number;
     code: string;

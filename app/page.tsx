@@ -154,6 +154,85 @@ async function DashboardContent() {
         </div>
       </section>
 
+      {/* Clear 4-Step Workflow Strip (Easy to understand & explain) */}
+      <section className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            Alur Kerja Portal AirBersih
+          </h2>
+          <span className="text-[11px] text-slate-500">
+            Peran aktif:{" "}
+            <strong className="text-slate-800">
+              {currentUser
+                ? `${currentUser.name} (${currentUser.role === "PENGELOLA" ? "Pengelola" : "Warga"})`
+                : "Pengunjung Umum"}
+            </strong>
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Link
+            href="/warga"
+            className="rounded-md border border-slate-200 bg-slate-50 p-3 transition hover:border-[#0f4c81]"
+          >
+            <span className="font-mono text-[11px] font-bold text-[#0f4c81]">
+              01 · DATA AWAL
+            </span>
+            <p className="mt-1 text-xs font-bold text-slate-900">
+              Daftarkan Warga &amp; Sumber
+            </p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+              Pengelola membuat akun warga dan mencatat titik sumur atau tandon.
+            </p>
+          </Link>
+
+          <Link
+            href="/kualitas"
+            className="rounded-md border border-slate-200 bg-slate-50 p-3 transition hover:border-[#0f4c81]"
+          >
+            <span className="font-mono text-[11px] font-bold text-[#0f4c81]">
+              02 · PENGAWASAN
+            </span>
+            <p className="mt-1 text-xs font-bold text-slate-900">
+              Cek Fisik Kualitas Air
+            </p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+              Catat pH, kejernihan, bau, warna, dan rasa air secara berkala.
+            </p>
+          </Link>
+
+          <Link
+            href="/jadwal"
+            className="rounded-md border border-slate-200 bg-slate-50 p-3 transition hover:border-[#0f4c81]"
+          >
+            <span className="font-mono text-[11px] font-bold text-[#0f4c81]">
+              03 · PEMELIHARAAN
+            </span>
+            <p className="mt-1 text-xs font-bold text-slate-900">
+              Jadwal Pengurasan Tandon
+            </p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+              Warga tahu jadwal pengurasan rutin dan kapan air ditutup sementara.
+            </p>
+          </Link>
+
+          <Link
+            href="/laporan"
+            className="rounded-md border border-slate-200 bg-slate-50 p-3 transition hover:border-[#0f4c81]"
+          >
+            <span className="font-mono text-[11px] font-bold text-[#0f4c81]">
+              04 · TINDAK LANJUT
+            </span>
+            <p className="mt-1 text-xs font-bold text-slate-900">
+              Lapor Kendala &amp; Filtrasi
+            </p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+              Warga lapor air mati/keruh dan pantau perbaikannya hingga selesai.
+            </p>
+          </Link>
+        </div>
+      </section>
+
       {/* Main Asymmetric Split: 8-col Water Sources Ledger + 4-col Operational Sidebar */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section className="lg:col-span-8">
@@ -177,7 +256,27 @@ async function DashboardContent() {
             </div>
 
             <div className="divide-y divide-slate-200">
-              {sources.map((src) => (
+              {sources.length === 0 ? (
+                <div className="p-6 text-center text-xs text-slate-500">
+                  <p className="font-semibold text-slate-700">
+                    Belum ada sumber air yang terdaftar.
+                  </p>
+                  <p className="mt-1">
+                    {currentUser?.role === "PENGELOLA"
+                      ? "Tambahkan sumur atau tandon pertama melalui menu Kualitas Air."
+                      : "Pengelola PAMSIMAS dapat masuk untuk menambahkan data sumber air desa."}
+                  </p>
+                  <Link
+                    href={currentUser?.role === "PENGELOLA" ? "/kualitas" : "/masuk"}
+                    className="mt-3 inline-block rounded-md bg-[#0f4c81] px-3.5 py-1.5 font-semibold text-white hover:bg-[#0a3861]"
+                  >
+                    {currentUser?.role === "PENGELOLA"
+                      ? "Tambah Sumber Air"
+                      : "Masuk Pengelola"}
+                  </Link>
+                </div>
+              ) : (
+                sources.map((src) => (
                 <div
                   key={src.id}
                   className="p-4 transition-colors hover:bg-slate-50/70 sm:px-5"
@@ -269,7 +368,7 @@ async function DashboardContent() {
                     </p>
                   )}
                 </div>
-              ))}
+              )))}
             </div>
           </div>
         </section>

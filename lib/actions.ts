@@ -1,9 +1,9 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { getDb, requireDb } from "../db";
+import { requireDb } from "../db";
 import {
   maintenanceSchedules,
   outageReports,
@@ -11,7 +11,7 @@ import {
   users,
   waterSources,
 } from "../db/schema";
-import { ensureSeeded } from "../db/seed";
+import { ensureAdminExists } from "../db/seed";
 import {
   clearSessionCookie,
   getCurrentUser,
@@ -61,7 +61,7 @@ export async function loginAction(
   let db;
   try {
     db = requireDb();
-    await ensureSeeded();
+    await ensureAdminExists();
   } catch (err) {
     return {
       ok: false,
@@ -94,127 +94,83 @@ export async function loginAction(
   return OK_EMPTY;
 }
 
-export async function registerAction(
+export async function logoutAction(): Promise<void> {
+  await clearSessionCookie();
+  redirect("/");
+}
+
+export async function createWargaAccountAction(
   _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const name = getString(formData, "name");
-  const email = getString(formData, "email").toLowerCase();
-  const password = getString(formData, "password");
-  const rtRw = getString(formData, "rtRw") || "RT 01 / RW 01";
-  const phone = getString(formData, "phone");
-  const roleInput = getString(formData, "role");
-  const role: UserRole = roleInput === "PENGELOLA" ? "PENGELOLA" : "WARGA";
-
-  if (!name || !email || password.length < 6) {
-    return {
-      ok: false,
-      message: "Nama, email valid, dan kata sandi minimal 6 karakter wajib diisi.",
-    };
-  }
-
-  let db;
   try {
-    db = requireDb();
-    await ensureSeeded();
+    await requireSessionUser("PENGELOLA");
+    const db = requireDb();
+
+    const name = getString(formData, "name");
+    const email = getString(formData, "email").toLowerCase();
+    const password = getString(formData, "password");
+    const rtRw = getString(formData, "rtRw") || "RT 01 / RW 01";
+    const phone = getString(formData, "phone");
+
+    if (!name || !email || password.length < 6) {
+      return {
+        ok: false,
+        message:
+          "Nama warga, email valid, dan kata sandi minimal 6 karakter wajib diisi.",
+      };
+    }
+
+    const [existing] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+
+    if (existing) {
+      return {
+        ok: false,
+        message: `Email ${email} sudah terdaftar di sistem.`,
+      };
+    }
+
+    await db.insert(users).values({
+      name,
+      email,
+      passwordHash: hashPassword(password),
+      role: "WARGA",
+      rtRw,
+      phone: phone || null,
+    });
+
+    updateTag("warga-users");
+    return {
+      ok: true,
+      message: `Akun warga "${name}" (${email}) berhasil didaftarkan.`,
+    };
   } catch (err) {
     return {
       ok: false,
       message:
-        err instanceof Error
-          ? err.message
-          : "Koneksi database Neon belum siap.",
+        err instanceof Error ? err.message : "Gagal mendaftarkan akun warga.",
     };
   }
-
-  const [existing] = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.email, email))
-    .limit(1);
-
-  if (existing) {
-    return {
-      ok: false,
-      message: "Email tersebut sudah terdaftar. Silakan masuk.",
-    };
-  }
-
-  const [created] = await db
-    .insert(users)
-    .values({
-      name,
-      email,
-      passwordHash: hashPassword(password),
-      role,
-      rtRw,
-      phone: phone || null,
-    })
-    .returning();
-
-  await setSessionCookie({
-    id: created.id,
-    name: created.name,
-    email: created.email,
-    role: created.role as UserRole,
-    rtRw: created.rtRw,
-  });
-
-  redirect("/");
-  return OK_EMPTY;
 }
 
-export async function demoLoginAction(formData: FormData): Promise<void> {
-  const roleInput = getString(formData, "role");
-  const targetRole: UserRole =
-    roleInput === "PENGELOLA" ? "PENGELOLA" : "WARGA";
-  const targetEmail =
-    targetRole === "PENGELOLA"
-      ? "pengelola@airbersih.desa.id"
-      : "warga@airbersih.desa.id";
+export async function deleteWargaAccountAction(
+  formData: FormData,
+): Promise<void> {
+  await requireSessionUser("PENGELOLA");
+  const db = requireDb();
 
-  const db = getDb();
-  if (db) {
-    try {
-      await ensureSeeded();
-      const [user] = await db
-        .select()
-        .from(users)
-        .where(eq(users.email, targetEmail))
-        .limit(1);
+  const userId = Number.parseInt(getString(formData, "userId"), 10);
+  if (!Number.isFinite(userId)) return;
 
-      if (user) {
-        await setSessionCookie({
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role as UserRole,
-          rtRw: user.rtRw,
-        });
-        redirect("/");
-      }
-    } catch {
-      // Fallback below when tables are not yet pushed
-    }
-  }
+  await db
+    .delete(users)
+    .where(and(eq(users.id, userId), eq(users.role, "WARGA")));
 
-  await setSessionCookie({
-    id: targetRole === "PENGELOLA" ? 1 : 2,
-    name:
-      targetRole === "PENGELOLA"
-        ? "Bapak Hendra Wijaya (Demo)"
-        : "Ibu Siti Aminah (Demo)",
-    email: targetEmail,
-    role: targetRole,
-    rtRw: targetRole === "PENGELOLA" ? "RW 01" : "RT 02 / RW 01",
-  });
-
-  redirect("/");
-}
-
-export async function logoutAction(): Promise<void> {
-  await clearSessionCookie();
-  redirect("/");
+  updateTag("warga-users");
 }
 
 export async function createWaterSourceAction(
@@ -269,7 +225,7 @@ export async function createWaterSourceAction(
     updateTag("water-sources");
     return {
       ok: true,
-      message: `Sumber air "${name}" berhasil ditambahkan ke pemantauan desa.`,
+      message: `Sumber air "${name}" berhasil ditambahkan.`,
     };
   } catch (err) {
     return {

@@ -14,13 +14,13 @@ export default function DatabaseBanner({
       <div className="space-y-0.5">
         <p className="font-semibold">
           {dbState === "NOT_CONFIGURED"
-            ? "Mode Data Contoh — Koneksi Neon PostgreSQL Belum Aktif"
+            ? "Database Neon PostgreSQL Belum Terhubung"
             : "Tabel Database Neon Belum Dibuat"}
         </p>
         <p className="text-xs text-amber-900">
           {dbState === "NOT_CONFIGURED"
-            ? "Data yang ditampilkan adalah data pratinjau. Isi URL Neon asli (postgresql://...) pada DATABASE_URL di .env.local lalu jalankan `npm run db:push`."
-            : "Database terhubung, silakan jalankan `npm run db:push` dan `npm run db:seed` untuk menginisialisasi tabel."}
+            ? "Isi URL koneksi Neon (postgresql://...) pada DATABASE_URL di .env.local atau Vercel Environment Variables."
+            : "Database terhubung, silakan jalankan `npm run db:push` dan `npm run db:seed` untuk menginisialisasi tabel dan akun Pengelola."}
         </p>
       </div>
     </div>
