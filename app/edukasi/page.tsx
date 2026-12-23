@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Flame, Layers } from "lucide-react";
+import EdukasiGuidesClient from "../../components/EdukasiGuidesClient";
 import FiltrationCalculator from "../../components/FiltrationCalculator";
 
 const FILTER_LAYERS = [
@@ -74,6 +75,9 @@ export default function EdukasiPage() {
 
       {/* Interactive Calculator */}
       <FiltrationCalculator />
+
+      {/* Searchable Home Filtration Guides */}
+      <EdukasiGuidesClient />
 
       {/* Technical Cross-Section Diagram + Layers */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">

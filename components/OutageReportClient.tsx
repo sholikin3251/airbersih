@@ -1,7 +1,17 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, MapPin, Send, Wrench } from "lucide-react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Droplets,
+  Info,
+  MapPin,
+  Send,
+  Wrench,
+} from "lucide-react";
 import { ReportStatusBadge, SeverityBadge } from "./StatusBadge";
 import {
   createOutageReportAction,
@@ -29,6 +39,7 @@ export default function OutageReportClient({
   currentUser: SessionUser | null;
 }) {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [selectedSourceId, setSelectedSourceId] = useState<string>("");
   const [formState, formAction, isPending] = useActionState(
     createOutageReportAction,
     INITIAL_STATE,
@@ -40,6 +51,14 @@ export default function OutageReportClient({
     if (statusFilter === "ALL") return reports;
     return reports.filter((r) => r.status === statusFilter);
   }, [reports, statusFilter]);
+
+  const activeSimilarReports = useMemo(() => {
+    if (!selectedSourceId) return [];
+    const id = Number.parseInt(selectedSourceId, 10);
+    return reports.filter(
+      (r) => r.waterSourceId === id && r.status !== "SELESAI",
+    );
+  }, [reports, selectedSourceId]);
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -74,16 +93,39 @@ export default function OutageReportClient({
               </label>
               <select
                 name="waterSourceId"
+                value={selectedSourceId}
+                onChange={(e) => setSelectedSourceId(e.target.value)}
                 className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#0f4c81]"
               >
                 <option value="">-- Tidak yakin / Jalur Umum --</option>
                 {sources.map((src) => (
-                  <option key={src.id} value={src.id}>
+                  <option key={src.id} value={String(src.id)}>
                     {src.code} — {src.name}
                   </option>
                 ))}
               </select>
             </div>
+
+            {activeSimilarReports.length > 0 && (
+              <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+                <div>
+                  <p className="font-semibold">
+                    Sudah ada {activeSimilarReports.length} laporan aktif untuk
+                    sumber air ini (
+                    {activeSimilarReports
+                      .slice(0, 2)
+                      .map((r) => `#LP-${String(r.id).padStart(3, "0")}`)
+                      .join(", ")}
+                    ).
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-amber-900">
+                    Anda dapat memantau antrean di samping atau tetap mengirim
+                    laporan jika lokasi gangguan di rumah Anda berbeda.
+                  </p>
+                </div>
+              </div>
+            )}
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -167,6 +209,16 @@ export default function OutageReportClient({
               {isPending ? "Mengirim..." : "Kirim Laporan Kendala"}
             </button>
           </form>
+
+          <div className="mt-4 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+            Menunggu perbaikan?{" "}
+            <Link
+              href="/edukasi"
+              className="font-semibold text-[#0f4c81] hover:underline"
+            >
+              Baca tips filtrasi air sementara di rumah →
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -264,6 +316,26 @@ export default function OutageReportClient({
                       </div>
                     )}
 
+                    {isPengelola && rep.status === "SELESAI" && (
+                      <div className="mt-2.5 flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+                        <span className="flex items-center gap-1.5 text-slate-600">
+                          <Droplets className="h-3.5 w-3.5 text-[#0f4c81]" />
+                          Perbaikan selesai — perbarui hasil cek kualitas air?
+                        </span>
+                        <Link
+                          href={
+                            rep.waterSourceId
+                              ? `/kualitas?sourceId=${rep.waterSourceId}`
+                              : "/kualitas"
+                          }
+                          className="inline-flex items-center gap-1 font-semibold text-[#0f4c81] hover:underline"
+                        >
+                          Catat QualityLog
+                          <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      </div>
+                    )}
+
                     {isPengelola && rep.status !== "SELESAI" && (
                       <form
                         action={updateOutageReportStatusAction}
@@ -277,7 +349,9 @@ export default function OutageReportClient({
                           }
                           className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none"
                         >
-                          <option value="DIPROSES">Diproses</option>
+                          {rep.status === "MENUNGGU" && (
+                            <option value="DIPROSES">Diproses</option>
+                          )}
                           <option value="SELESAI">Selesai</option>
                         </select>
                         <input

@@ -1,9 +1,9 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireDb } from "../db";
+import { requireDb, type AirBersihDb } from "../db";
 import {
   maintenanceSchedules,
   outageReports,
@@ -388,6 +388,33 @@ export async function createScheduleAction(
   }
 }
 
+async function restoreSourceStatusFromLatestLog(
+  db: AirBersihDb,
+  waterSourceId: number,
+): Promise<void> {
+  const [latest] = await db
+    .select()
+    .from(qualityLogs)
+    .where(eq(qualityLogs.waterSourceId, waterSourceId))
+    .orderBy(desc(qualityLogs.checkDate), desc(qualityLogs.id))
+    .limit(1);
+
+  const nextStatus = latest
+    ? evaluateWaterQuality({
+        ph: latest.ph,
+        clarity: latest.clarity as ClarityLevel,
+        odor: latest.odor as OdorLevel,
+        color: latest.color as ColorLevel,
+        taste: latest.taste as TasteLevel,
+      }).recommendedSourceStatus
+    : "LAYAK";
+
+  await db
+    .update(waterSources)
+    .set({ status: nextStatus })
+    .where(eq(waterSources.id, waterSourceId));
+}
+
 export async function updateScheduleStatusAction(
   formData: FormData,
 ): Promise<void> {
@@ -409,6 +436,17 @@ export async function updateScheduleStatusAction(
 
   if (!existing) return;
 
+  const allowedTransitions: Record<string, MaintenanceStatus[]> = {
+    TERJADWAL: ["BERLANGSUNG", "SELESAI", "DIBATALKAN"],
+    BERLANGSUNG: ["SELESAI", "DIBATALKAN"],
+    SELESAI: [],
+    DIBATALKAN: [],
+  };
+
+  if (!allowedTransitions[existing.status]?.includes(nextStatus)) {
+    return;
+  }
+
   await db
     .update(maintenanceSchedules)
     .set({
@@ -423,13 +461,17 @@ export async function updateScheduleStatusAction(
       .update(waterSources)
       .set({ status: "PEMELIHARAAN" })
       .where(eq(waterSources.id, existing.waterSourceId));
-  } else if (nextStatus === "SELESAI") {
-    await db
-      .update(waterSources)
-      .set({ status: "LAYAK" })
-      .where(eq(waterSources.id, existing.waterSourceId));
+  } else if (
+    nextStatus === "SELESAI" ||
+    (nextStatus === "DIBATALKAN" && existing.status === "BERLANGSUNG")
+  ) {
+    await restoreSourceStatusFromLatestLog(db, existing.waterSourceId);
 
-    if (scheduleNextCycle && existing.frequencyDays > 0) {
+    if (
+      nextStatus === "SELESAI" &&
+      scheduleNextCycle &&
+      existing.frequencyDays > 0
+    ) {
       const nextDate = new Date();
       nextDate.setDate(nextDate.getDate() + existing.frequencyDays);
       await db.insert(maintenanceSchedules).values({
@@ -447,6 +489,39 @@ export async function updateScheduleStatusAction(
 
   updateTag("schedules");
   updateTag("water-sources");
+}
+
+export async function rescheduleMaintenanceAction(
+  formData: FormData,
+): Promise<void> {
+  await requireSessionUser("PENGELOLA");
+  const db = requireDb();
+
+  const scheduleId = Number.parseInt(getString(formData, "scheduleId"), 10);
+  const newDateRaw = getString(formData, "newScheduledDate");
+  const impactNotice = getString(formData, "impactNotice");
+
+  if (!Number.isFinite(scheduleId) || !newDateRaw) return;
+  const newDate = new Date(newDateRaw);
+  if (Number.isNaN(newDate.getTime())) return;
+
+  const [existing] = await db
+    .select()
+    .from(maintenanceSchedules)
+    .where(eq(maintenanceSchedules.id, scheduleId))
+    .limit(1);
+
+  if (!existing || existing.status !== "TERJADWAL") return;
+
+  await db
+    .update(maintenanceSchedules)
+    .set({
+      scheduledDate: newDate,
+      impactNotice: impactNotice || existing.impactNotice,
+    })
+    .where(eq(maintenanceSchedules.id, scheduleId));
+
+  updateTag("schedules");
 }
 
 export async function createOutageReportAction(
@@ -537,6 +612,16 @@ export async function updateOutageReportStatusAction(
 
   if (!existing) return;
 
+  const allowedTransitions: Record<string, ReportStatus[]> = {
+    MENUNGGU: ["DIPROSES", "SELESAI"],
+    DIPROSES: ["SELESAI"],
+    SELESAI: [],
+  };
+
+  if (!allowedTransitions[existing.status]?.includes(status)) {
+    return;
+  }
+
   await db
     .update(outageReports)
     .set({
@@ -548,10 +633,7 @@ export async function updateOutageReportStatusAction(
     .where(eq(outageReports.id, reportId));
 
   if (status === "SELESAI" && existing.waterSourceId) {
-    await db
-      .update(waterSources)
-      .set({ status: "LAYAK" })
-      .where(eq(waterSources.id, existing.waterSourceId));
+    await restoreSourceStatusFromLatestLog(db, existing.waterSourceId);
   }
 
   updateTag("reports");

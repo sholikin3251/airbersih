@@ -7,11 +7,16 @@ import {
   getWaterSourcesWithLatestQuality,
 } from "../../lib/queries";
 
-async function QualitySection() {
-  const [sourcesRes, logsRes, currentUser] = await Promise.all([
+async function QualitySection({
+  searchParams,
+}: {
+  searchParams: Promise<{ sourceId?: string }>;
+}) {
+  const [sourcesRes, logsRes, currentUser, resolvedParams] = await Promise.all([
     getWaterSourcesWithLatestQuality(),
     getQualityLogs(),
     getCurrentUser(),
+    searchParams,
   ]);
 
   return (
@@ -21,12 +26,15 @@ async function QualitySection() {
         sources={sourcesRes.data}
         logs={logsRes.data}
         currentUser={currentUser}
+        initialSourceId={resolvedParams.sourceId}
       />
     </>
   );
 }
 
-export default function KualitasPage() {
+export default function KualitasPage({
+  searchParams,
+}: PageProps<"/kualitas">) {
   return (
     <div className="space-y-6">
       <div className="border-b border-slate-200 pb-5">
@@ -43,11 +51,9 @@ export default function KualitasPage() {
       </div>
 
       <Suspense
-        fallback={
-          <div className="h-64 animate-pulse rounded-lg bg-white" />
-        }
+        fallback={<div className="h-64 animate-pulse rounded-lg bg-white" />}
       >
-        <QualitySection />
+        <QualitySection searchParams={searchParams} />
       </Suspense>
     </div>
   );

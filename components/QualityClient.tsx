@@ -28,10 +28,12 @@ export default function QualityClient({
   sources,
   logs,
   currentUser,
+  initialSourceId,
 }: {
   sources: WaterSourceWithQuality[];
   logs: QualityLogItem[];
   currentUser: SessionUser | null;
+  initialSourceId?: string;
 }) {
   const [selectedSourceId, setSelectedSourceId] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -194,6 +196,7 @@ export default function QualityClient({
                     <select
                       name="waterSourceId"
                       required
+                      defaultValue={initialSourceId ?? ""}
                       disabled={sources.length === 0}
                       className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#0f4c81] disabled:bg-slate-100"
                     >

@@ -367,6 +367,21 @@ async function DashboardContent() {
                       Belum ada catatan pemeriksaan fisik.
                     </p>
                   )}
+                  {(src.status === "WASPADA" || src.status === "TERKENDALA") && (
+                    <div className="mt-2 flex items-center justify-between text-[11px]">
+                      <span className="text-amber-800">
+                        {src.status === "WASPADA"
+                          ? "Disarankan penyaringan / pengendapan di rumah."
+                          : "Tidak dianjurkan dikonsumsi langsung sebelum difiltrasi & direbus."}
+                      </span>
+                      <Link
+                        href="/edukasi"
+                        className="shrink-0 font-semibold text-[#0f4c81] hover:underline"
+                      >
+                        Tips Filtrasi →
+                      </Link>
+                    </div>
+                  )}
                 </div>
               )))}
             </div>

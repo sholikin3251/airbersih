@@ -4,6 +4,7 @@ import { useActionState, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   CalendarClock,
+  CalendarPlus,
   CheckCircle2,
   Clock,
   PlayCircle,
@@ -14,6 +15,7 @@ import {
 import { MaintenanceStatusBadge } from "./StatusBadge";
 import {
   createScheduleAction,
+  rescheduleMaintenanceAction,
   updateScheduleStatusAction,
   type ActionState,
 } from "../lib/actions";
@@ -53,6 +55,7 @@ export default function ScheduleClient({
   nowIso: string;
 }) {
   const [statusFilter, setStatusFilter] = useState<string>("ACTIVE");
+  const [rescheduleOpenId, setRescheduleOpenId] = useState<number | null>(null);
   const [formState, formAction, isPending] = useActionState(
     createScheduleAction,
     INITIAL_STATE,
@@ -242,6 +245,7 @@ export default function ScheduleClient({
               {[
                 { id: "ACTIVE", label: "Aktif" },
                 { id: "SELESAI", label: "Selesai" },
+                { id: "DIBATALKAN", label: "Dibatalkan" },
                 { id: "ALL", label: "Semua" },
               ].map((tab) => (
                 <button
@@ -323,8 +327,7 @@ export default function ScheduleClient({
                       <div className="mt-2.5 flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-900">
                         <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />
                         <span>
-                          <strong>Catatan Selesai:</strong>{" "}
-                          {sch.completionNotes}
+                          <strong>Catatan:</strong> {sch.completionNotes}
                         </span>
                       </div>
                     )}
@@ -332,8 +335,79 @@ export default function ScheduleClient({
                     {isPengelola &&
                       (sch.status === "TERJADWAL" ||
                         sch.status === "BERLANGSUNG") && (
-                        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-                          {sch.status === "TERJADWAL" && (
+                        <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {sch.status === "TERJADWAL" && (
+                              <>
+                                <form action={updateScheduleStatusAction}>
+                                  <input
+                                    type="hidden"
+                                    name="scheduleId"
+                                    value={sch.id}
+                                  />
+                                  <input
+                                    type="hidden"
+                                    name="nextStatus"
+                                    value="BERLANGSUNG"
+                                  />
+                                  <button
+                                    type="submit"
+                                    className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[#0f4c81] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0a3861]"
+                                  >
+                                    <PlayCircle className="h-3.5 w-3.5" />
+                                    Ubah ke Proses
+                                  </button>
+                                </form>
+
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setRescheduleOpenId((prev) =>
+                                      prev === sch.id ? null : sch.id,
+                                    )
+                                  }
+                                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                                >
+                                  <CalendarPlus className="h-3.5 w-3.5" />
+                                  Undur Jadwal
+                                </button>
+                              </>
+                            )}
+
+                            <form
+                              action={updateScheduleStatusAction}
+                              className="flex flex-wrap items-center gap-2"
+                            >
+                              <input
+                                type="hidden"
+                                name="scheduleId"
+                                value={sch.id}
+                              />
+                              <input
+                                type="hidden"
+                                name="nextStatus"
+                                value="SELESAI"
+                              />
+                              <input
+                                type="hidden"
+                                name="scheduleNextCycle"
+                                value="true"
+                              />
+                              <input
+                                type="text"
+                                name="completionNotes"
+                                placeholder="Catatan hasil pengurasan..."
+                                className="rounded-md border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:border-[#0f4c81]"
+                              />
+                              <button
+                                type="submit"
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                Selesai + Siklus Baru
+                              </button>
+                            </form>
+
                             <form action={updateScheduleStatusAction}>
                               <input
                                 type="hidden"
@@ -343,71 +417,54 @@ export default function ScheduleClient({
                               <input
                                 type="hidden"
                                 name="nextStatus"
-                                value="BERLANGSUNG"
+                                value="DIBATALKAN"
+                              />
+                              <input
+                                type="hidden"
+                                name="completionNotes"
+                                value="Jadwal dibatalkan oleh Pengelola."
                               />
                               <button
                                 type="submit"
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[#0f4c81] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0a3861]"
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                               >
-                                <PlayCircle className="h-3.5 w-3.5" />
-                                Mulai
+                                <XCircle className="h-3.5 w-3.5" />
+                                Batalkan
+                              </button>
+                            </form>
+                          </div>
+
+                          {rescheduleOpenId === sch.id && (
+                            <form
+                              action={rescheduleMaintenanceAction}
+                              onSubmit={() => setRescheduleOpenId(null)}
+                              className="flex flex-wrap items-center gap-2 rounded-md border border-slate-200 bg-slate-50 p-2.5 text-xs"
+                            >
+                              <input
+                                type="hidden"
+                                name="scheduleId"
+                                value={sch.id}
+                              />
+                              <input
+                                type="datetime-local"
+                                name="newScheduledDate"
+                                required
+                                className="rounded border border-slate-300 bg-white px-2 py-1 text-xs outline-none"
+                              />
+                              <input
+                                type="text"
+                                name="impactNotice"
+                                placeholder="Info perubahan jadwal ke warga..."
+                                className="min-w-[180px] flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs outline-none"
+                              />
+                              <button
+                                type="submit"
+                                className="cursor-pointer rounded bg-[#0f4c81] px-3 py-1 font-semibold text-white hover:bg-[#0a3861]"
+                              >
+                                Simpan Tanggal Baru
                               </button>
                             </form>
                           )}
-
-                          <form
-                            action={updateScheduleStatusAction}
-                            className="flex flex-wrap items-center gap-2"
-                          >
-                            <input
-                              type="hidden"
-                              name="scheduleId"
-                              value={sch.id}
-                            />
-                            <input
-                              type="hidden"
-                              name="nextStatus"
-                              value="SELESAI"
-                            />
-                            <input
-                              type="hidden"
-                              name="scheduleNextCycle"
-                              value="true"
-                            />
-                            <input
-                              type="text"
-                              name="completionNotes"
-                              placeholder="Catatan hasil pengurasan..."
-                              className="rounded-md border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:border-[#0f4c81]"
-                            />
-                            <button
-                              type="submit"
-                              className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
-                            >
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              Selesai + Siklus Baru
-                            </button>
-                          </form>
-
-                          <form action={updateScheduleStatusAction}>
-                            <input
-                              type="hidden"
-                              name="scheduleId"
-                              value={sch.id}
-                            />
-                            <input
-                              type="hidden"
-                              name="nextStatus"
-                              value="DIBATALKAN"
-                            />
-                            <button
-                              type="submit"
-                              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
-                            >
-                              <XCircle className="h-3.5 w-3.5" />
-                              Batalkan
-                            </button>
-                          </form>
                         </div>
                       )}
                   </div>

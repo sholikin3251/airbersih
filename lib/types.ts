@@ -55,7 +55,8 @@ export type IssueType =
     | "AIR_KERUH"
     | "BAU_WARNA"
     | "KEBOCORAN_PIPA"
-    | "TEKANAN_LEMAH";
+    | "TEKANAN_LEMAH"
+    | "LAINNYA";
 
 export type IssueSeverity = "RENDAH" | "SEDANG" | "DARURAT";
 
@@ -166,10 +167,10 @@ export const SOURCE_TYPE_LABELS: Record<WaterSourceType, string> = {
 };
 
 export const SOURCE_STATUS_LABELS: Record<WaterSourceStatus, string> = {
-    LAYAK: "Layak Pakai",
-    WASPADA: "Perlu Perhatian",
-    TERKENDALA: "Terkendala",
-    PEMELIHARAAN: "Sedang Dikuras / Rawat",
+    LAYAK: "Aman / Jernih",
+    WASPADA: "Waspada",
+    TERKENDALA: "Perlu Perhatian",
+    PEMELIHARAAN: "Sedang Proses Rawat",
 };
 
 export const CLARITY_LABELS: Record<ClarityLevel, string> = {
@@ -180,10 +181,10 @@ export const CLARITY_LABELS: Record<ClarityLevel, string> = {
 
 export const ODOR_LABELS: Record<OdorLevel, string> = {
     TIDAK_BERBAU: "Tidak Berbau",
-    BAU_KLORIN: "Bau Klorin Ringan",
-    BAU_TANAH: "Bau Tanah / Lumpur",
-    BAU_BESI: "Bau Besi / Karat",
-    BAU_MENYENGAT: "Bau Menyengat / Busuk",
+    BAU_KLORIN: "Berbau Kaporit",
+    BAU_TANAH: "Berbau Tanah / Lumpur",
+    BAU_BESI: "Berbau Besi / Karat",
+    BAU_MENYENGAT: "Berbau Lain / Menyengat",
 };
 
 export const COLOR_LABELS: Record<ColorLevel, string> = {
@@ -201,9 +202,9 @@ export const TASTE_LABELS: Record<TasteLevel, string> = {
 };
 
 export const OVERALL_QUALITY_LABELS: Record<QualityOverallStatus, string> = {
-    LAYAK: "Layak",
-    PERLU_TINDAKAN: "Perlu Tindakan",
-    TIDAK_LAYAK: "Tidak Layak",
+    LAYAK: "Aman / Jernih",
+    PERLU_TINDAKAN: "Waspada",
+    TIDAK_LAYAK: "Perlu Perhatian",
 };
 
 export const TASK_TYPE_LABELS: Record<MaintenanceTaskType, string> = {
@@ -215,7 +216,7 @@ export const TASK_TYPE_LABELS: Record<MaintenanceTaskType, string> = {
 
 export const MAINTENANCE_STATUS_LABELS: Record<MaintenanceStatus, string> = {
     TERJADWAL: "Terjadwal",
-    BERLANGSUNG: "Sedang Berlangsung",
+    BERLANGSUNG: "Proses",
     SELESAI: "Selesai",
     DIBATALKAN: "Dibatalkan",
 };
@@ -226,6 +227,7 @@ export const ISSUE_TYPE_LABELS: Record<IssueType, string> = {
     BAU_WARNA: "Air Berbau / Berwarna",
     KEBOCORAN_PIPA: "Kebocoran Pipa",
     TEKANAN_LEMAH: "Tekanan Air Lemah",
+    LAINNYA: "Kendala Lainnya",
 };
 
 export const SEVERITY_LABELS: Record<IssueSeverity, string> = {
